@@ -504,7 +504,9 @@ void RegisterThread(const char* what) {
   e.pthread = pthread_self();
   e.tid = pthread_getthreadid_np();
   int marker = 0;
-  e.stack_top = reinterpret_cast<uintptr_t>(&marker) + 256;  // (a little above: the caller's frame)
+  // (not above the marker: a small thread's stack can end within that, and the
+  // walks up to here would read past it)
+  e.stack_top = reinterpret_cast<uintptr_t>(&marker);
   std::strncpy(e.what, what ? what : "", sizeof(e.what) - 1);
   my_entry = &e;
   e.used.store(true, std::memory_order_release);
